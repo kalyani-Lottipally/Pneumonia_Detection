@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnostic Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --panel-color: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.2);
+            --text-color: #f0f0f0;
+            --accent-color: #4a90e2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1400px;
+            margin: auto;
+            align-items: center;
+        }
+        .panel {
+            background: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        h1 { color: #fff; font-size: 2.5em; text-align: center; grid-column: 1 / -1; margin-bottom: 20px; font-weight: 600;}
+        .result-panel {
+            text-align: center;
+            border-width: 3px;
+            border-style: solid;
+            transition: all 0.5s ease;
+        }
+        .result-panel.normal { border-color: var(--success-color); }
+        .result-panel.pneumonia { border-color: var(--danger-color); }
+        .result-text { font-size: 2.5em; font-weight: 700; margin: 10px 0; }
+        .result-panel.normal .result-text { color: var(--success-color); }
+        .result-panel.pneumonia .result-text { color: var(--danger-color); }
+        .confidence-text { font-size: 1.5em; margin-bottom: 30px; opacity: 0.9; }
+        .image-panel img { width: 100%; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+        .back-button {
+            display: inline-block;
+            width: 80%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        .back-button:hover { background: #357ABD; }
+    </style>
+</head>
+<body>
+    <h1>Diagnostic Analysis Result</h1>
+
+    <div class="container">
+        <div class="panel result-panel {{ status }}">
+            <h2>Analysis Complete</h2>
+            <div class="result-text">{{ result }}</div>
+            <div class="confidence-text">
+                Confidence: <strong>{{ confidence }}</strong>
+            </div>
+            <a href="/" class="back-button">Run New Analysis</a>
+        </div>
+
+        <div class="panel image-panel">
+             <img src="{{ image_path }}" alt="Uploaded X-ray">
+        </div>
+    </div>
+</body>
+</html>

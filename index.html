@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Diagnostic Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --panel-color: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.2);
+            --text-color: #f0f0f0;
+            --accent-color: #4a90e2;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1400px;
+            margin: auto;
+        }
+        .panel {
+            background: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        h1, h2 {
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        h1 { color: #fff; font-size: 2.5em; text-align: center; grid-column: 1 / -1; margin-bottom: 20px; }
+        h2 { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; }
+        .upload-section #image-preview {
+            width: 100%;
+            height: 250px;
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .upload-section input[type="file"] { display: none; }
+        .upload-section .upload-label {
+            display: block;
+            padding: 15px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        .upload-section .upload-label:hover { background: #357ABD; }
+        .upload-section .analyze-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .upload-section .analyze-button:hover { background: #218838; }
+        .loader {
+            display: none; /* Hidden by default */
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid var(--accent-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .info-card { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>AI-Powered Medical Diagnostic Assistant</h1>
+
+    <div class="container">
+        <div class="panel upload-section">
+            <h2>Start Analysis</h2>
+            <p>Select a chest X-ray image to begin the diagnostic process.</p>
+            
+            <form id="upload-form" action="/predict" method="post" enctype="multipart/form-data" onsubmit="showLoader()">
+                <div id="image-preview">
+                    <span>Image Preview</span>
+                </div>
+                <label for="file-upload" class="upload-label">Choose Image</label>
+                <input id="file-upload" type="file" name="file" onchange="previewImage(event)" required>
+                <button type="submit" class="analyze-button">Analyze Image</button>
+            </form>
+            <div id="loader" class="loader"></div>
+        </div>
+
+        <div class="panel info-section">
+            <div class="info-card">
+                <h2><span style="font-size: 1.5em; vertical-align: middle;">🚀</span> About the Technology</h2>
+                <p>This system leverages a state-of-the-art <strong>Convolutional Neural Network (ResNet50)</strong>. Using Transfer Learning, the model is pre-trained on millions of images and fine-tuned to achieve expert-level accuracy in pneumonia detection.</p>
+            </div>
+            <div class="info-card">
+                <h2><span style="font-size: 1.5em; vertical-align: middle;">💡</span> How It Works</h2>
+                <p>The AI analyzes patterns, opacities, and textures within the lung fields of an X-ray image—features often invisible to the naked eye—to make a highly accurate classification in seconds.</p>
+            </div>
+            <div class="info-card">
+                 <h2><span style="font-size: 1.5em; vertical-align: middle;">⚠️</span> Disclaimer</h2>
+                <p>This tool is for educational and demonstrational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const preview = document.getElementById('image-preview');
+                preview.style.backgroundImage = `url(${reader.result})`;
+                preview.querySelector('span').style.display = 'none';
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function showLoader() {
+            document.querySelector('.analyze-button').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
